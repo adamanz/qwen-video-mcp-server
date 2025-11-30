@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "qwen-video": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/Users/adamanz/qwen-video-mcp-server",
+        "run",
+        "server.py"
+      ],
+      "env": {
+        "MODAL_WORKSPACE": "adam-31541",
+        "MODAL_APP": "qwen-video-understanding"
+      }
+    }
+  }
+}
