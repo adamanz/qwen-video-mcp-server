@@ -1,6 +1,14 @@
 # Qwen Video Understanding MCP Server
 
-An MCP (Model Context Protocol) server that enables Claude and other AI agents to analyze videos and images using Qwen2.5-VL deployed on Modal.
+An MCP (Model Context Protocol) server that enables Claude and other AI agents to analyze videos and images using **Qwen3-VL** deployed on Modal.
+
+## Highlights
+
+- **Hours-long video** support with full recall
+- **Timestamp grounding** - second-level precision
+- **256K context** (expandable to 1M)
+- **32-language OCR** support
+- **Free/self-hosted** on Modal serverless GPU
 
 ## Features
 
@@ -14,7 +22,7 @@ An MCP (Model Context Protocol) server that enables Claude and other AI agents t
 ## Architecture
 
 ```
-Claude/Agent → MCP Server → Modal API → Qwen2.5-VL (GPU)
+Claude/Agent → MCP Server → Modal API → Qwen3-VL (GPU)
 ```
 
 The MCP server acts as a bridge between Claude and your Qwen2.5-VL model deployed on Modal's serverless GPU infrastructure.
@@ -168,7 +176,7 @@ List all server capabilities and supported formats.
 ## Limitations
 
 - Videos must be accessible via public URL
-- Maximum 32 frames extracted per video
+- Maximum 64 frames extracted per video
 - Recommended video length: under 10 minutes for best results
 - First request may have cold start delay (Modal serverless)
 

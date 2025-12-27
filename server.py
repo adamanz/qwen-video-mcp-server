@@ -1,12 +1,14 @@
 """
 Qwen Video Understanding MCP Server
 
-An MCP server that uses Qwen2.5-VL deployed on Modal to analyze videos and images.
+An MCP server that uses Qwen3-VL deployed on Modal to analyze videos and images.
 Provides video understanding capabilities to Claude Code and other AI agents.
 
 Features:
 - Analyze videos via URL (extracts frames and analyzes)
 - Analyze images via URL
+- Hours-long video support with full recall
+- Second-level timestamp grounding
 - Multiple analysis modes (summary, detailed, transcript, Q&A)
 - Supports both local Modal deployment and cloud endpoints
 """
@@ -72,22 +74,23 @@ def format_duration(seconds: float) -> str:
 async def analyze_video(
     video_url: Annotated[str, Field(description="URL of the video to analyze (must be publicly accessible)")],
     question: Annotated[str, Field(description="Question or prompt about the video")] = "Describe what happens in this video in detail.",
-    max_frames: Annotated[int, Field(description="Maximum number of frames to extract (1-32)")] = 16,
+    max_frames: Annotated[int, Field(description="Maximum number of frames to extract (1-64)")] = 32,
     max_tokens: Annotated[int, Field(description="Maximum tokens in response")] = 1024
 ) -> dict:
     """
-    Analyze a video using Qwen2.5-VL vision-language model.
+    Analyze a video using Qwen3-VL vision-language model.
 
     The video must be accessible via a public URL. The model will:
     1. Download the video
     2. Extract key frames (up to max_frames)
     3. Analyze the frames with your question
+    4. Provide timestamp-grounded responses when applicable
 
     Examples:
     - "What happens in this video?"
-    - "Summarize the main events"
+    - "Summarize the main events with timestamps"
     - "What products are shown?"
-    - "Describe the people and their actions"
+    - "At what timestamp does the speaker mention X?"
     - "What is being discussed or demonstrated?"
     """
     endpoints = get_endpoint_urls()
@@ -95,7 +98,7 @@ async def analyze_video(
     payload = {
         "video_url": video_url,
         "question": question,
-        "max_frames": min(max(1, max_frames), 32),
+        "max_frames": min(max(1, max_frames), 64),
         "max_tokens": max_tokens
     }
 
@@ -359,7 +362,7 @@ def check_endpoint_status() -> dict:
 def list_capabilities() -> dict:
     """List the capabilities of this video understanding server."""
     return {
-        "model": "Qwen2.5-VL-7B-Instruct",
+        "model": "Qwen3-VL-8B-Instruct",
         "deployment": "Modal (serverless GPU)",
         "capabilities": [
             "Video summarization",
@@ -367,23 +370,28 @@ def list_capabilities() -> dict:
             "Image analysis",
             "Text extraction from video",
             "Scene change detection",
-            "Multi-frame analysis"
+            "Multi-frame analysis",
+            "Timestamp grounding",
+            "Long video understanding",
+            "32-language OCR"
         ],
         "supported_formats": {
             "video": ["mp4", "webm", "mov", "avi", "mkv"],
             "image": ["jpg", "jpeg", "png", "gif", "webp", "bmp"]
         },
         "limits": {
-            "max_frames": 32,
+            "max_frames": 64,
+            "context": "256K tokens (expandable to 1M)",
             "video_source": "URL only (must be publicly accessible)",
-            "recommended_video_length": "Under 10 minutes for best results"
+            "recommended_video_length": "Hours-long supported with full recall"
         },
         "tips": [
             "Use publicly accessible URLs (cloud storage, CDN)",
-            "Shorter videos with fewer frames process faster",
+            "Qwen3-VL handles long videos with full context",
             "Be specific in your questions for better answers",
             "Use summarize_video for quick overviews",
-            "Use video_qa for specific questions"
+            "Use video_qa for specific questions",
+            "Ask for timestamps - Qwen3-VL has precise grounding"
         ]
     }
 
@@ -394,10 +402,16 @@ def get_server_info() -> dict:
     """Get information about this MCP server's capabilities."""
     return {
         "name": "Qwen Video Understanding MCP",
-        "version": "1.0.0",
-        "description": "Analyze videos and images using Qwen2.5-VL on Modal",
-        "model": "Qwen2.5-VL-7B-Instruct",
-        "backend": "Modal serverless GPU (A100)",
+        "version": "2.0.0",
+        "description": "Analyze videos and images using Qwen3-VL on Modal",
+        "model": "Qwen3-VL-8B-Instruct",
+        "backend": "Modal serverless GPU (A100/H100)",
+        "features": [
+            "Hours-long video with full recall",
+            "Second-level timestamp grounding",
+            "256K context (expandable to 1M)",
+            "32-language OCR support"
+        ],
         "tools": [
             "analyze_video - Analyze video with custom prompt",
             "analyze_image - Analyze image with custom prompt",
